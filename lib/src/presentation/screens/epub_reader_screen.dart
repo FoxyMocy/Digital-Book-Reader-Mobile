@@ -10,6 +10,7 @@ import '../../domain/models/highlight.dart';
 import '../../domain/models/reader_settings.dart';
 import '../layout/responsive.dart';
 import '../localization/app_strings.dart';
+import '../onboarding/feature_tours.dart';
 import '../theme/eink_theme.dart';
 import '../theme/reader_theme_colors.dart';
 import '../widgets/reader_widgets.dart';
@@ -71,7 +72,9 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> with ReaderBehavior
       _initialCfi = await libraryController.getLocator(_path);
       _initialLocations = await libraryController.getLocations(_path);
       _highlights = await libraryController.getHighlights(_path);
-      if (mounted) setState(() => _file = file);
+      if (!mounted) return;
+      setState(() => _file = file);
+      maybeShowTour(context, libraryController, TourIds.epubReader, epubReaderTour);
     } catch (_) {
       if (mounted) setState(() => _hasError = true);
     }
@@ -457,19 +460,32 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> with ReaderBehavior
                   title: Text(widget.book.title, style: const TextStyle(fontSize: 16)),
                   bottom: ReaderToolbar(
                     children: [
-                      IconButton(icon: const Icon(Icons.search), onPressed: _showSearch, tooltip: strings.search),
-                      IconButton(icon: const Icon(Icons.toc), onPressed: _showToc, tooltip: strings.tableOfContents),
                       IconButton(
+                        key: TourKeys.readerSearch,
+                        icon: const Icon(Icons.search),
+                        onPressed: _showSearch,
+                        tooltip: strings.search,
+                      ),
+                      IconButton(
+                        key: TourKeys.readerToc,
+                        icon: const Icon(Icons.toc),
+                        onPressed: _showToc,
+                        tooltip: strings.tableOfContents,
+                      ),
+                      IconButton(
+                        key: TourKeys.readerSettings,
                         icon: const Icon(Icons.text_fields),
                         onPressed: () => showReaderSettingsSheet(context, libraryController),
                         tooltip: strings.readingSettings,
                       ),
                       IconButton(
+                        key: TourKeys.readerReadAloud,
                         icon: Icon(_speaking ? Icons.stop_circle_outlined : Icons.record_voice_over_outlined),
                         onPressed: _toggleReadAloud,
                         tooltip: _speaking ? strings.stopReading : strings.readAloud,
                       ),
                       IconButton(
+                        key: TourKeys.readerBookmark,
                         icon: const Icon(Icons.bookmark_add_outlined),
                         onPressed: _addBookmark,
                         tooltip: strings.addBookmark,
@@ -480,6 +496,7 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> with ReaderBehavior
                         tooltip: strings.bookmarks,
                       ),
                       IconButton(
+                        key: TourKeys.readerHighlights,
                         icon: const Icon(Icons.border_color_outlined),
                         onPressed: _showHighlights,
                         tooltip: strings.highlights,

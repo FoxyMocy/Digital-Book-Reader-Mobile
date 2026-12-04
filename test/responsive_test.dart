@@ -5,6 +5,7 @@ import 'package:epub_ink_reader/main.dart';
 import 'package:epub_ink_reader/src/domain/controllers/library_controller.dart';
 import 'package:epub_ink_reader/src/presentation/layout/responsive.dart';
 import 'package:epub_ink_reader/src/presentation/localization/app_strings.dart';
+import 'package:epub_ink_reader/src/presentation/onboarding/feature_tours.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,8 +38,8 @@ void main() {
   late Directory dir;
   late LibraryController controller;
 
-  Future<void> setUpLibrary(WidgetTester tester, String locale) async {
-    SharedPreferences.setMockInitialValues({'reader_locale': locale});
+  Future<void> setUpLibrary(WidgetTester tester, String locale, {Map<String, Object> extraPrefs = const {}}) async {
+    SharedPreferences.setMockInitialValues({'reader_locale': locale, ...extraPrefs});
     dir = (await tester.runAsync(() => Directory.systemTemp.createTemp('responsive')))!;
     controller = (await tester.runAsync(() async {
       final books = await Directory('${dir.path}/books').create();
@@ -72,6 +73,10 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull, reason: 'library (list)');
 
+        // First launch shows the home tour: every step's card must fit too.
+        final strings = AppStrings(Locale(locale));
+        await walkTour(tester, strings, 'home');
+
         controller.toggleViewMode();
         await tester.pump();
         expect(tester.takeException(), isNull, reason: 'library (grid)');
@@ -82,6 +87,8 @@ void main() {
           await tester.tap(find.byIcon(icon).first);
           await tester.pump();
           expect(tester.takeException(), isNull, reason: '$icon');
+          // First visit to Sources shows how to add a book folder.
+          if (icon == Icons.folder_copy) await walkTour(tester, strings, 'sources');
         }
       });
     }
@@ -93,7 +100,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await setUpLibrary(tester, 'ru');
+    await setUpLibrary(tester, 'ru', extraPrefs: {'tour_seen_${TourIds.home}': true});
     addTearDown(() => tester.runAsync(() async {
           await closeTestControllers();
           await dir.delete(recursive: true);
@@ -106,6 +113,7 @@ void main() {
       await tester.tap(find.byIcon(icon).first);
       await tester.pump();
       expect(tester.takeException(), isNull, reason: '$icon');
+      if (icon == Icons.folder_copy) await walkTour(tester, AppStrings(const Locale('ru')), 'sources');
     }
   });
 
@@ -128,4 +136,21 @@ void main() {
     }));
     expect(vertical, isTrue);
   });
+}
+
+/// Steps through the open coach-mark tour with Next/Done, failing on any layout error.
+Future<void> walkTour(WidgetTester tester, AppStrings strings, String name) async {
+  await tester.pump();
+  await tester.pump();
+  for (var step = 1; find.text(strings.tourDone).evaluate().isEmpty; step++) {
+    expect(step, lessThan(10), reason: '$name tour did not advance');
+    expect(find.text(strings.tourNext), findsOneWidget, reason: '$name tour step $step');
+    await tester.tap(find.text(strings.tourNext));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull, reason: '$name tour step $step');
+  }
+  await tester.tap(find.text(strings.tourDone));
+  await tester.pump();
+  expect(find.text(strings.tourDone), findsNothing, reason: '$name tour closed');
 }

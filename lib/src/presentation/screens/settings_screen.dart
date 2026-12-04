@@ -6,9 +6,12 @@ import '../localization/app_strings.dart';
 import '../widgets/reader_widgets.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.controller});
+  const SettingsScreen({super.key, required this.controller, this.onReplayTour});
 
   final LibraryController controller;
+
+  /// Replays the feature tour (shown as a tile when provided).
+  final VoidCallback? onReplayTour;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +62,17 @@ class SettingsScreen extends StatelessWidget {
                       child: ReaderSettingsControls(controller: controller),
                     ),
                   ),
+                  if (onReplayTour != null)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.tips_and_updates_outlined),
+                        title: Text(strings.tourReplay),
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.tourReplayDone)));
+                          onReplayTour!();
+                        },
+                      ),
+                    ),
                 ],
               ),
             ),

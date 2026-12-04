@@ -11,6 +11,7 @@ import '../../domain/services/book_access.dart';
 import '../../domain/services/local_library_scanner.dart';
 import '../layout/responsive.dart';
 import '../localization/app_strings.dart';
+import '../onboarding/feature_tours.dart';
 
 /// See MainActivity: keeps read access to individually picked SAF files.
 const _storage = MethodChannel('epub_ink_reader/storage');
@@ -46,11 +47,13 @@ class SourcesScreen extends StatelessWidget {
                         spacing: 8,
                         children: [
                           TextButton.icon(
+                            key: TourKeys.addFiles,
                             onPressed: () => _addFiles(context),
                             icon: const Icon(Icons.file_open),
                             label: Text(strings.addFiles),
                           ),
                           TextButton.icon(
+                            key: TourKeys.addFolder,
                             onPressed: () => _addFolder(context),
                             icon: const Icon(Icons.create_new_folder),
                             label: Text(strings.addFolder),
@@ -78,6 +81,7 @@ class SourcesScreen extends StatelessWidget {
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: OutlinedButton.icon(
+                        key: TourKeys.scan,
                         onPressed: controller.isScanning ? null : () => _scan(context),
                         icon: const Icon(Icons.refresh),
                         label: Text(strings.scan),

@@ -4,6 +4,7 @@ import 'package:pdfx/pdfx.dart';
 import '../../domain/controllers/library_controller.dart';
 import '../../domain/models/book_file.dart';
 import '../localization/app_strings.dart';
+import '../onboarding/feature_tours.dart';
 import '../theme/reader_theme_colors.dart';
 import '../widgets/reader_widgets.dart';
 
@@ -47,6 +48,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with ReaderBehavior {
       }
       _document = document;
       setState(() => _createController(page));
+      maybeShowTour(context, widget.libraryController, TourIds.pdfReader, pdfReaderTour);
     } catch (_) {
       if (mounted) setState(() => _hasError = true);
     }
@@ -191,6 +193,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with ReaderBehavior {
                   bottom: ReaderToolbar(
                     children: [
                       ValueListenableBuilder<int>(
+                        key: TourKeys.readerPage,
                         valueListenable: _controller.pageListenable,
                         builder: (context, page, _) => TextButton(
                           onPressed: () => _showJumpToPage(_controller.pagesCount ?? 1),
@@ -198,11 +201,13 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with ReaderBehavior {
                         ),
                       ),
                       IconButton(
+                        key: TourKeys.readerSettings,
                         icon: const Icon(Icons.text_fields),
                         onPressed: () => showReaderSettingsSheet(context, widget.libraryController),
                         tooltip: strings.readingSettings,
                       ),
                       IconButton(
+                        key: TourKeys.readerBookmark,
                         icon: const Icon(Icons.bookmark_add_outlined),
                         onPressed: _addBookmark,
                         tooltip: strings.addBookmark,

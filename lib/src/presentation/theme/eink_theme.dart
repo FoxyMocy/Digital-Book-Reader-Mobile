@@ -7,6 +7,7 @@ class EInkTheme {
   static const Color surface = Color(0xFFEBE8DC); // Slightly darker for cards
   static const Color divider = Color(0xFFD4D1C6); // Subtle lines
   static const Color highlight = Color(0xFFFFE066); // Reads as light gray on e-ink panels
+  static const Color scrim = Color(0xD9000000); // Dims everything but the coach-mark spotlight
   static const Color refreshFlash = Color(0xFF000000); // Full-black flash that clears e-ink ghosting
 
   static ThemeData get lightTheme {

@@ -38,6 +38,7 @@ class LibraryController extends ChangeNotifier {
   final Map<String, int> _openedAt = {};
   final List<Shelf> _shelves = [];
   final Map<int, Set<String>> _shelfBooks = {};
+  final Set<String> _toursSeen = {};
   bool _isScanning = false;
   bool _isInitialized = false;
   bool _isLoadingMetadata = false;
@@ -64,6 +65,7 @@ class LibraryController extends ChangeNotifier {
   static const _lastReadKey = 'library_last_read';
   static const _viewModeKey = 'library_is_grid_view';
   static const _sortKey = 'library_sort';
+  static const _tourPrefix = 'tour_seen_';
 
   List<String> get sources => List.unmodifiable(_sources);
   List<BookFile> get books => List.unmodifiable(_books);
@@ -188,6 +190,10 @@ class LibraryController extends ChangeNotifier {
     final sortName = prefs.getString(_sortKey);
     _sort = LibrarySort.values.firstWhere((s) => s.name == sortName, orElse: () => LibrarySort.title);
     _lastReadPath = prefs.getString(_lastReadKey);
+    _toursSeen.addAll([
+      for (final k in prefs.getKeys())
+        if (k.startsWith(_tourPrefix) && prefs.getBool(k) == true) k.substring(_tourPrefix.length),
+    ]);
 
     _isInitialized = true;
     notifyListeners();
@@ -441,6 +447,25 @@ class LibraryController extends ChangeNotifier {
     if (onShelf ? !set.add(path) : !set.remove(path)) return;
     await _db.setInShelf(shelfId, path, onShelf);
     notifyListeners();
+  }
+
+  // --- First-run feature tours ---
+
+  bool isTourSeen(String id) => _toursSeen.contains(id);
+
+  Future<void> markTourSeen(String id) async {
+    if (!_toursSeen.add(id)) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('$_tourPrefix$id', true);
+  }
+
+  /// Makes every feature tour show again.
+  Future<void> resetTours() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final id in _toursSeen) {
+      await prefs.remove('$_tourPrefix$id');
+    }
+    _toursSeen.clear();
   }
 
   Future<void> updateReaderSettings(ReaderSettings settings) async {

@@ -7,6 +7,7 @@ import '../../domain/controllers/library_controller.dart';
 import '../../domain/models/book_file.dart';
 import '../../domain/models/shelf.dart';
 import '../localization/app_strings.dart';
+import '../onboarding/feature_tours.dart';
 import 'epub_reader_screen.dart';
 import 'pdf_reader_screen.dart';
 
@@ -96,6 +97,7 @@ class LibraryScreen extends StatelessWidget {
                             child: Text(strings.library, style: textTheme.titleLarge, overflow: TextOverflow.ellipsis),
                           ),
                           PopupMenuButton<LibrarySort>(
+                            key: TourKeys.librarySort,
                             tooltip: strings.sortBy,
                             icon: const Icon(Icons.sort),
                             initialValue: controller.sort,
@@ -106,6 +108,7 @@ class LibraryScreen extends StatelessWidget {
                             ],
                           ),
                           IconButton(
+                            key: TourKeys.libraryView,
                             tooltip: controller.isGridView ? strings.listMode : strings.gridMode,
                             icon: Icon(controller.isGridView ? Icons.view_list : Icons.grid_view),
                             onPressed: controller.toggleViewMode,
@@ -113,8 +116,8 @@ class LibraryScreen extends StatelessWidget {
                         ],
                       ),
                       TextFormField(
-                        // Keyed so the field keeps its text when the "last read" card above appears.
-                        key: const ValueKey('library-search'),
+                        // Global key: keeps the text when the "last read" card above appears, and is a tour target.
+                        key: TourKeys.librarySearch,
                         initialValue: controller.query,
                         onChanged: controller.setQuery,
                         decoration: InputDecoration(
@@ -289,6 +292,7 @@ class _ShelfChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     return Wrap(
+      key: TourKeys.shelves,
       spacing: 8,
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,

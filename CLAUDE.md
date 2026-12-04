@@ -50,7 +50,9 @@ Two layers under `lib/src/`, no DI framework or state-management package:
   - `ReaderSettingsControls`, used both by the Settings tab and by the in-reader "Aa" sheet.
 - Volume keys are intercepted natively in `MainActivity.dispatchKeyEvent` (channel `epub_ink_reader/volume_keys`), so they work while the WebView has focus.
 
-**Responsive layout.** `windowSizeOf` uses Material 3 classes: compact (<600) gets the bottom bar, wider gets a `NavigationRail`. `ContentWidth` (and `hPad` in the library) caps content width on tablets and unfolded foldables. `test/responsive_test.dart` renders the shell in 9 device sizes × 6 languages, with long multi-script titles plus a 1.5× text scale. It fails on any overflow, so run it after UI changes.
+**Feature tours (coach marks).** `presentation/widgets/coach_marks.dart` is a hand-rolled spotlight overlay: no animations, so it stays e-ink safe, and no package. `onboarding/feature_tours.dart` holds the `TourIds`, the `TourKeys` (GlobalKeys on target widgets; each must be on screen in only one place) and the step lists. `maybeShowTour` runs the home, Sources (first tab visit: adding a book folder), EPUB and PDF tours once each; the "seen" flags are `tour_seen_<id>` in SharedPreferences, and Settings → "Show feature tour again" resets them. Bump an id's `_vN` to re-show a changed tour. Steps whose target isn't mounted are skipped.
+
+**Responsive layout.** `windowSizeOf` uses Material 3 classes: compact (<600) gets the bottom bar, wider gets a `NavigationRail`. `ContentWidth` (and `hPad` in the library) caps content width on tablets and unfolded foldables. `test/responsive_test.dart` renders the shell (and walks the whole home tour) in 9 device sizes × 6 languages, with long multi-script titles plus a 1.5× text scale. It fails on any overflow, so run it after UI changes.
 
 ## Conventions
 
