@@ -3,9 +3,9 @@ import 'package:pdfx/pdfx.dart';
 
 import '../../domain/controllers/library_controller.dart';
 import '../../domain/models/book_file.dart';
-import '../../domain/models/bookmark.dart';
 import '../localization/app_strings.dart';
 import '../theme/reader_theme_colors.dart';
+import '../widgets/reader_widgets.dart';
 
 class PdfReaderScreen extends StatefulWidget {
   const PdfReaderScreen({super.key, required this.book, required this.libraryController});
@@ -17,42 +17,94 @@ class PdfReaderScreen extends StatefulWidget {
   State<PdfReaderScreen> createState() => _PdfReaderScreenState();
 }
 
-class _PdfReaderScreenState extends State<PdfReaderScreen> {
-  late final PdfControllerPinch _pdfController;
-  int _initialPage = 1;
-  bool _isInit = false;
-  bool _isImmersive = false;
+class _PdfReaderScreenState extends State<PdfReaderScreen> with ReaderBehavior {
+  PdfDocument? _document;
+
+  /// Exactly one of these is set, depending on [ReaderSettings.pdfPageMode].
+  PdfControllerPinch? _pinch;
+  PdfController? _paged;
+  bool _hasError = false;
+
+  BasePdfController get _controller => (_paged ?? _pinch)!;
+
+  @override
+  LibraryController get libraryController => widget.libraryController;
 
   @override
   void initState() {
     super.initState();
-    _initController();
+    _open();
   }
 
-  Future<void> _initController() async {
-    _initialPage = await widget.libraryController.getProgress(widget.book.path);
-    _pdfController = PdfControllerPinch(
-      document: PdfDocument.openFile(widget.book.path),
-      initialPage: _initialPage,
-    );
-    setState(() => _isInit = true);
+  Future<void> _open() async {
+    try {
+      final page = await widget.libraryController.getProgress(widget.book.path);
+      final file = await widget.libraryController.access.localFile(widget.book);
+      final document = await PdfDocument.openFile(file.path);
+      if (!mounted) {
+        document.close();
+        return;
+      }
+      _document = document;
+      setState(() => _createController(page));
+    } catch (_) {
+      if (mounted) setState(() => _hasError = true);
+    }
   }
 
-  void _toggleImmersive() => setState(() => _isImmersive = !_isImmersive);
+  void _createController(int page) {
+    final document = _document!;
+    final initialPage = page.clamp(1, document.pagesCount);
+    if (widget.libraryController.readerSettings.pdfPageMode) {
+      _paged = PdfController(document: Future.value(document), initialPage: initialPage);
+    } else {
+      _pinch = PdfControllerPinch(document: Future.value(document), initialPage: initialPage);
+    }
+  }
+
+  /// Swaps pinch/page view when the setting changes while reading, keeping the page.
+  void _syncMode() {
+    final wantPaged = widget.libraryController.readerSettings.pdfPageMode;
+    if (_document == null || wantPaged == (_paged != null)) return;
+    final page = _controller.page;
+    final old = (_paged, _pinch);
+    _paged = null;
+    _pinch = null;
+    _createController(page);
+    // Dispose after the old view has left the tree.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      old.$1?.dispose();
+      old.$2?.dispose();
+    });
+  }
+
+  // pdfx's pinch jumpToPage(n) lands on page n+1, so go through animateToPage (1-based).
+  void _goToPage(int page) {
+    final total = _controller.pagesCount ?? 1;
+    if (page < 1 || page > total) return;
+    if (_paged != null) {
+      _paged!.jumpToPage(page);
+    } else {
+      _pinch!.animateToPage(pageNumber: page, duration: Duration.zero, curve: Curves.linear);
+    }
+  }
+
+  @override
+  void turnPage(int direction) => _goToPage(_controller.page + direction);
+
+  void _onPageChanged(int page) {
+    widget.libraryController.setProgress(widget.book.path, page, total: _controller.pagesCount);
+    onPageTurned();
+  }
 
   // --- Bookmarks ---
 
   Future<void> _addBookmark() async {
-    final page = _pdfController.page;
-    await widget.libraryController.addBookmark(
-      widget.book.path,
-      page.toString(),
-      'Halaman $page',
-    );
+    final page = _controller.page;
+    final strings = AppStrings.of(context);
+    await widget.libraryController.addBookmark(widget.book.path, page.toString(), strings.page(page));
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bookmark ditambahkan')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.bookmarkAdded)));
     }
   }
 
@@ -62,11 +114,11 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
 
     showModalBottomSheet(
       context: context,
-      builder: (context) => _BookmarkList(
+      builder: (context) => BookmarkList(
         bookmarks: bookmarks,
         onTap: (b) {
           Navigator.pop(context);
-          _pdfController.jumpToPage(int.parse(b.position));
+          _goToPage(int.parse(b.position));
         },
         onDelete: (b) {
           widget.libraryController.removeBookmark(widget.book.path, b.position);
@@ -80,128 +132,111 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
 
   Future<void> _showJumpToPage(int totalPages) async {
     final controller = TextEditingController();
+    final strings = AppStrings.of(context);
     final result = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Lompat ke halaman'),
+        title: Text(strings.jumpToPage),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
           autofocus: true,
           decoration: InputDecoration(hintText: '1 – $totalPages'),
+          onSubmitted: (v) => Navigator.pop(context, int.tryParse(v)),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(strings.cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(context, int.tryParse(controller.text)),
-            child: const Text('Lompat'),
+            child: Text(strings.jump),
           ),
         ],
       ),
     );
-    if (result != null && result >= 1 && result <= totalPages) {
-      _pdfController.jumpToPage(result);
-    }
+    if (result != null) _goToPage(result);
   }
 
   @override
   void dispose() {
-    if (_isInit) _pdfController.dispose();
+    _pinch?.dispose();
+    _paged?.dispose();
+    // The viewers never close the document themselves.
+    _document?.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_isInit) {
+    if (_hasError) return ReaderErrorView(title: widget.book.title);
+    if (_document == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return ListenableBuilder(
       listenable: widget.libraryController,
       builder: (context, _) {
+        _syncMode();
         final colors = ReaderThemeColors.from(widget.libraryController.readerSettings.theme);
         final strings = AppStrings.of(context);
+        final background = BoxDecoration(color: colors.background);
 
         return Scaffold(
           backgroundColor: colors.background,
-          appBar: _isImmersive
+          appBar: isImmersive
               ? null
               : AppBar(
                   backgroundColor: colors.background,
                   foregroundColor: colors.text,
                   title: Text(widget.book.title, style: const TextStyle(fontSize: 16)),
-                  bottom: PreferredSize(
-                    preferredSize: const Size.fromHeight(48),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        ValueListenableBuilder<int>(
-                          valueListenable: _pdfController.pageListenable,
-                          builder: (context, page, _) => TextButton(
-                            onPressed: () => _showJumpToPage(_pdfController.pagesCount ?? 1),
-                            child: Text(strings.page(page)),
-                          ),
+                  bottom: ReaderToolbar(
+                    children: [
+                      ValueListenableBuilder<int>(
+                        valueListenable: _controller.pageListenable,
+                        builder: (context, page, _) => TextButton(
+                          onPressed: () => _showJumpToPage(_controller.pagesCount ?? 1),
+                          child: Text(strings.pageOf(page, _controller.pagesCount ?? page)),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.bookmark_add_outlined),
-                          onPressed: _addBookmark,
-                          tooltip: 'Tambah Bookmark',
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.bookmarks_outlined),
-                          onPressed: _showBookmarks,
-                          tooltip: 'Daftar Bookmark',
-                        ),
-                      ],
-                    ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.text_fields),
+                        onPressed: () => showReaderSettingsSheet(context, widget.libraryController),
+                        tooltip: strings.readingSettings,
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.bookmark_add_outlined),
+                        onPressed: _addBookmark,
+                        tooltip: strings.addBookmark,
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.bookmarks_outlined),
+                        onPressed: _showBookmarks,
+                        tooltip: strings.bookmarks,
+                      ),
+                    ],
                   ),
                 ),
-          body: GestureDetector(
-            onTap: _toggleImmersive,
-            child: PdfViewPinch(
-              controller: _pdfController,
-              onPageChanged: (page) => widget.libraryController.setProgress(widget.book.path, page),
+          body: SafeArea(
+            child: withRefreshOverlay(
+              LayoutBuilder(
+                builder: (context, constraints) => GestureDetector(
+                  onTapUp: (details) => handleTapUp(details, constraints.maxWidth),
+                  child: _paged != null
+                      ? PdfView(
+                          key: const ValueKey('paged'),
+                          controller: _paged!,
+                          backgroundDecoration: background,
+                          onPageChanged: _onPageChanged,
+                        )
+                      : PdfViewPinch(
+                          key: const ValueKey('pinch'),
+                          controller: _pinch!,
+                          backgroundDecoration: background,
+                          onPageChanged: _onPageChanged,
+                        ),
+                ),
+              ),
             ),
           ),
-        );
-      },
-    );
-  }
-}
-
-class _BookmarkList extends StatelessWidget {
-  const _BookmarkList({
-    required this.bookmarks,
-    required this.onTap,
-    required this.onDelete,
-  });
-
-  final List<Bookmark> bookmarks;
-  final void Function(Bookmark) onTap;
-  final void Function(Bookmark) onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    if (bookmarks.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: Text('Belum ada bookmark')),
-      );
-    }
-    return ListView.builder(
-      shrinkWrap: true,
-      itemCount: bookmarks.length,
-      itemBuilder: (context, index) {
-        final b = bookmarks[index];
-        return ListTile(
-          leading: const Icon(Icons.bookmark_outline),
-          title: Text(b.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(b.createdAt.toString().substring(0, 16)),
-          trailing: IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => onDelete(b),
-          ),
-          onTap: () => onTap(b),
         );
       },
     );

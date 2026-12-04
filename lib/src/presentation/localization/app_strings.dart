@@ -1,54 +1,140 @@
 import 'package:flutter/widgets.dart';
 
+import '../../domain/models/reader_settings.dart';
+import 'strings/en.dart';
+import 'strings/es.dart';
+import 'strings/id.dart';
+import 'strings/ko.dart';
+import 'strings/ru.dart';
+import 'strings/zh.dart';
+
+/// UI text in every supported language. English is the default and the fallback
+/// for any key a translation is missing (test/localization_test.dart checks they match).
+///
+/// Add a string: add the key to every file in `strings/`, then a getter here.
+/// Add a language: create `strings/<code>.dart`, then register it in [supportedLanguageCodes],
+/// [languageNames] and [tables].
+/// Placeholders are written `{name}` and filled by [_f].
 class AppStrings {
   const AppStrings(this.locale);
 
   final Locale locale;
 
+  static const supportedLanguageCodes = ['en', 'id', 'es', 'zh', 'ko', 'ru'];
+  static List<Locale> get supportedLocales => [for (final c in supportedLanguageCodes) Locale(c)];
+
+  /// Each language's name written in that language, for the language picker.
+  static const languageNames = {
+    'en': 'English',
+    'id': 'Bahasa Indonesia',
+    'es': 'Español',
+    'zh': '中文（简体）',
+    'ko': '한국어',
+    'ru': 'Русский',
+  };
+
+  @visibleForTesting
+  static const tables = {
+    'en': enStrings,
+    'id': idStrings,
+    'es': esStrings,
+    'zh': zhStrings,
+    'ko': koStrings,
+    'ru': ruStrings,
+  };
+
   static AppStrings of(BuildContext context) {
     return AppStrings(Localizations.localeOf(context));
   }
 
-  bool get _id => locale.languageCode == 'id';
+  String _t(String key) => tables[locale.languageCode]?[key] ?? enStrings[key]!;
 
-  String get appTitle => 'Digital Book Reader';
-  String get library => _id ? 'Perpustakaan' : 'Library';
-  String get sources => _id ? 'Sumber' : 'Sources';
-  String get settings => _id ? 'Pengaturan' : 'Settings';
-  String get readingSettings => _id ? 'Pengaturan Baca' : 'Reading Settings';
-  String get language => _id ? 'Bahasa' : 'Language';
-  String get english => _id ? 'Inggris' : 'English';
-  String get indonesian => _id ? 'Indonesia' : 'Indonesian';
-  String get theme => _id ? 'Tema' : 'Theme';
-  String get totalBooks => _id ? 'Total buku' : 'Total books';
-  String get lastRead => _id ? 'Terakhir dibaca' : 'Last read';
-  String get previousBookHint => _id ? 'Buku yang terakhir kamu buka' : 'Book you opened last';
-  String get continueReading => _id ? 'Lanjut Baca' : 'Continue Reading';
-  String get noBookInFilter => _id ? 'Tidak ada buku pada filter ini.' : 'No books in this filter.';
-  String get addFiles => 'Add Files';
-  String get addFolder => 'Add Folder';
-  String get scan => _id ? 'Pindai' : 'Scan';
-  String get noSources => _id ? 'Belum ada sumber' : 'No sources configured';
-  String get noSourcesHelp => _id ? 'Gunakan Add Files di Android, atau Add Folder di desktop.' : 'Use Add Files on Android, or Add Folder on desktop.';
-  String get booksInLibrary => _id ? 'buku di perpustakaan' : 'books in library';
-  String booksFromFolder(int count) => _id ? '$count buku dari folder ini' : '$count books from this folder';
-  String get removeSourceTitle => _id ? 'Hapus folder sumber?' : 'Remove source folder?';
-  String removeSourceMessage(int count) {
-    final base = _id
-        ? 'Buku dari folder ini akan dihapus dari daftar perpustakaan lokal. File asli di perangkat tidak dihapus. Progress baca tetap tersimpan dan tetap dipakai lagi jika kamu menambahkan ulang file yang sama.'
-        : 'Books from this folder will be removed from the local library list. Original files on the device are not deleted. Reading progress stays saved and is reused if you add the same file again.';
-    if (count <= 0) return base;
-    return _id ? '$base\n\nJumlah buku terkait: $count' : '$base\n\nRelated books: $count';
+  String _f(String key, Map<String, Object> args) {
+    var text = _t(key);
+    args.forEach((name, value) => text = text.replaceAll('{$name}', '$value'));
+    return text;
   }
-  String get cancel => _id ? 'Batal' : 'Cancel';
-  String get remove => _id ? 'Hapus' : 'Remove';
-  String get sourceRemoved => _id ? 'Folder sumber dihapus dari library.' : 'Source folder removed from library.';
-  String get folderPermissionMessage => _id
-      ? 'Folder scan butuh All files access. Pakai Add Files jika tidak ingin memberi izin ini.'
-      : 'Folder scan needs All files access. Use Add Files if you do not want to grant this permission.';
-  String fontSize(double value) => _id ? 'Ukuran font: ${value.toStringAsFixed(0)}' : 'Font size: ${value.toStringAsFixed(0)}';
-  String lineHeight(double value) => _id ? 'Tinggi baris: ${value.toStringAsFixed(1)}' : 'Line height: ${value.toStringAsFixed(1)}';
-  String page(int page) => _id ? 'Halaman $page' : 'Page $page';
-  String get listMode => _id ? 'Mode list' : 'List mode';
-  String get gridMode => _id ? 'Mode grid' : 'Grid mode';
+
+  String get appTitle => _t('appTitle');
+  String get library => _t('library');
+  String get sources => _t('sources');
+  String get settings => _t('settings');
+  String get readingSettings => _t('readingSettings');
+  String get language => _t('language');
+  String get theme => _t('theme');
+  String get totalBooks => _t('totalBooks');
+  String get lastRead => _t('lastRead');
+  String get previousBookHint => _t('previousBookHint');
+  String get continueReading => _t('continueReading');
+  String get noBookInFilter => _t('noBookInFilter');
+  String get addFiles => _t('addFiles');
+  String get addFolder => _t('addFolder');
+  String get scan => _t('scan');
+  String get noSources => _t('noSources');
+  String get noSourcesHelp => _t('noSourcesHelp');
+  String booksInLibrary(int count) => _f('booksInLibrary', {'n': count});
+  String booksFromFolder(int count) => _f('booksFromFolder', {'n': count});
+  String get removeSourceTitle => _t('removeSourceTitle');
+  String removeSourceMessage(int count) =>
+      count <= 0 ? _t('removeSourceMessage') : '${_t('removeSourceMessage')}\n\n${_f('relatedBooks', {'n': count})}';
+  String get cancel => _t('cancel');
+  String get remove => _t('remove');
+  String get sourceRemoved => _t('sourceRemoved');
+  String fontSize(double value) => _f('fontSize', {'v': value.toStringAsFixed(0)});
+  String lineHeight(double value) => _f('lineHeight', {'v': value.toStringAsFixed(1)});
+  String page(int page) => _f('page', {'p': page});
+  String get listMode => _t('listMode');
+  String get gridMode => _t('gridMode');
+  String get all => _t('all');
+  String filesAdded(int count) => count == 0 ? _t('noNewFiles') : _f('filesAdded', {'n': count});
+  String scanDone(int count) => _f('scanDone', {'n': count});
+  String get sourceAlreadyAdded => _t('sourceAlreadyAdded');
+  String get cannotOpenBook => _t('cannotOpenBook');
+  String get bookmarkAdded => _t('bookmarkAdded');
+  String get addBookmark => _t('addBookmark');
+  String get bookmarks => _t('bookmarks');
+  String get noBookmarks => _t('noBookmarks');
+  String get tableOfContents => _t('tableOfContents');
+  String get untitled => _t('untitled');
+  String get search => _t('search');
+  String get searchInBook => _t('searchInBook');
+  String get noSearchResults => _t('noSearchResults');
+  String get jumpToPage => _t('jumpToPage');
+  String get jump => _t('jump');
+  String pageOf(int page, int total) => _f('pageOf', {'p': page, 't': total});
+  String themeName(ReaderThemePreset preset) => _t('theme_${preset.name}');
+  String get font => _t('font');
+  String fontName(ReaderFont font) => _t('font_${font.name}');
+  String margin(double value) => _f('margin', {'v': value.toStringAsFixed(0)});
+  String get off => _t('off');
+  String refreshEvery(int n) => n == 0 ? _t('refreshOff') : _f('refreshEvery', {'n': n});
+  String get pdfPageMode => _t('pdfPageMode');
+  String get searchBooks => _t('searchBooks');
+  String get sortBy => _t('sortBy');
+  String get sortTitle => _t('sortTitle');
+  String get sortRecent => _t('sortRecent');
+  String percentRead(double fraction) => _f('percentRead', {'p': (fraction * 100).round()});
+  String get highlights => _t('highlights');
+  String get noHighlights => _t('noHighlights');
+  String get highlightHint => _t('highlightHint');
+  String get highlight => _t('highlight');
+  String get highlightWithNote => _t('highlightWithNote');
+  String get note => _t('note');
+  String get save => _t('save');
+  String get highlightSaved => _t('highlightSaved');
+  String get shelves => _t('shelves');
+  String get allBooks => _t('allBooks');
+  String get newShelf => _t('newShelf');
+  String get shelfName => _t('shelfName');
+  String get rename => _t('rename');
+  String get delete => _t('delete');
+  String deleteShelfTitle(String name) => _f('deleteShelfTitle', {'name': name});
+  String get deleteShelfMessage => _t('deleteShelfMessage');
+  String get addToShelf => _t('addToShelf');
+  String get noShelves => _t('noShelves');
+  String get readAloud => _t('readAloud');
+  String get stopReading => _t('stopReading');
+  String ttsRate(double value) => _f('ttsRate', {'v': (value * 2).toStringAsFixed(1)});
+  String get ttsUnavailable => _t('ttsUnavailable');
+  String get ttsPdfUnsupported => _t('ttsPdfUnsupported');
 }

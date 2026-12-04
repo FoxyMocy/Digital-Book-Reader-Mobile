@@ -1,0 +1,1 @@
+Lector tranquilo de EPUB y PDF para e-ink y móviles. Sin conexión ni cuenta.

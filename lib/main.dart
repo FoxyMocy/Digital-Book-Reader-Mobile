@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'src/domain/controllers/library_controller.dart';
+import 'src/presentation/localization/app_strings.dart';
 import 'src/presentation/navigation/main_navigation_screen.dart';
 import 'src/presentation/theme/eink_theme.dart';
 
@@ -24,13 +25,10 @@ class EInkReaderApp extends StatelessWidget {
       builder: (context, _) {
         final localeCode = libraryController.readerSettings.localeCode;
         return MaterialApp(
-          title: 'Digital Book Reader',
+          title: 'Lembar',
           theme: EInkTheme.lightTheme,
           locale: Locale(localeCode),
-          supportedLocales: const [
-            Locale('en'),
-            Locale('id'),
-          ],
+          supportedLocales: AppStrings.supportedLocales,
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,

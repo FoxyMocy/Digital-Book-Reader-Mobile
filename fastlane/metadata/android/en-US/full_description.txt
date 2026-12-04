@@ -1,0 +1,37 @@
+Lembar is a quiet, distraction-free reader for your own EPUB and PDF books. It is built first for e-ink devices and works just as well on phones, tablets and foldables.
+
+<b>Made for e-ink</b>
+• No animations or ripple effects that leave ghosting on e-ink screens
+• Tap the left or right edge, or press the volume keys, to turn the page
+• Optional full-screen refresh every 5, 10 or 20 pages to clear ghosting
+• Immersive mode hides every bar; the screen stays on while you read
+
+<b>Comfortable reading</b>
+• Real page-by-page EPUB layout
+• Paper, sepia, gray and dark themes
+• Serif or sans font, plus text size, line spacing and margins
+• PDF with pinch zoom, or one page per swipe
+
+<b>Highlights, notes and more</b>
+• Select text to highlight it and add a note
+• Bookmarks, table of contents and full-text search
+• Read aloud: listen to EPUB books with your device's text-to-speech
+
+<b>Your library, organized</b>
+• Covers, titles and authors read from your files
+• Search by title or author, sort by title or recently opened
+• Reading progress on every book
+• Shelves to group books your way
+
+<b>Phones, tablets and foldables</b>
+• Layout adapts from small phones to tablets
+• Two pages side by side on book-style foldables
+
+<b>Private by design</b>
+• Works completely offline, with no account and no tracking
+• No "all files" permission: Lembar reads only the folders and files you pick
+• Your highlights, notes and progress stay on your device
+
+Available in English, Indonesian, Spanish, Chinese, Korean and Russian.
+
+Lembar opens EPUB and PDF files without DRM. It does not sell or download books.

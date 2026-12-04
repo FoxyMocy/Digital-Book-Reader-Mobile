@@ -1,24 +1,26 @@
 # Privacy Policy
 
-**Effective Date:** July 1, 2026
+**Effective Date:** December 4, 2026
 
 ## 🇮🇩 Bahasa Indonesia
 
 ### 1. Pengumpulan Data
-Aplikasi **Epub Ink Reader** dirancang dengan prinsip privasi sejak awal (privacy-by-design). Kami **TIDAK** mengumpulkan, menyimpan, melacak, atau membagikan data pribadi, analitik, maupun data penggunaan Anda ke server eksternal apa pun. Semua aktivitas Anda tetap berada di dalam perangkat Anda.
+Aplikasi **Lembar** dirancang dengan prinsip privasi sejak awal (privacy-by-design). Kami **TIDAK** mengumpulkan, menyimpan, melacak, atau membagikan data pribadi, analitik, maupun data penggunaan Anda ke server eksternal apa pun. Semua aktivitas Anda tetap berada di dalam perangkat Anda.
 
-### 2. Izin Penyimpanan (Storage Permission)
-Aplikasi ini meminta izin akses penyimpanan (seperti `READ_EXTERNAL_STORAGE` atau `MANAGE_EXTERNAL_STORAGE` di Android). Izin ini **hanya digunakan secara lokal** oleh aplikasi untuk:
-- Memindai (scan) direktori yang Anda pilih untuk menemukan file buku digital (EPUB/PDF).
-- Membuka dan merender konten buku yang Anda pilih untuk dibaca.
+### 2. Akses File dan Izin
+Aplikasi ini **tidak** meminta izin akses ke seluruh penyimpanan. Di Android, Anda memilih sendiri folder atau file buku melalui pemilih file sistem (Storage Access Framework), dan aplikasi hanya bisa membaca apa yang Anda pilih. Akses ini digunakan **hanya secara lokal** untuk:
+- Memindai folder yang Anda pilih untuk menemukan file buku digital (EPUB/PDF).
+- Membuka dan merender konten buku yang Anda pilih untuk dibaca. Buku dari folder yang Anda pilih dapat disalin sementara ke cache aplikasi agar bisa dibuka.
 
-Tidak ada file, isi buku, atau informasi direktori yang dikirimkan ke internet.
+Aplikasi memiliki izin `INTERNET` hanya karena pembaca EPUB menjalankan server lokal di dalam perangkat (alamat loopback) untuk menampilkan buku. Tidak ada file, isi buku, atau informasi direktori yang dikirimkan ke internet.
+
+Fitur **Bacakan (Text-to-Speech)** mengirim teks halaman yang sedang dibaca ke mesin text-to-speech yang terpasang di perangkat Anda. Beberapa mesin text-to-speech dapat memproses suara secara online sesuai pengaturan dan kebijakan penyedia mesin tersebut.
 
 ### 3. Penyimpanan Data Lokal
-Aplikasi akan menyimpan konfigurasi tertentu secara lokal di perangkat Anda (menggunakan sistem penyimpanan standar perangkat, misalnya *SharedPreferences*). Data tersebut meliputi:
-- Riwayat halaman/progres bacaan terakhir (lokator buku).
-- Preferensi membaca (tema layar, ukuran font, jarak baris).
-- Daftar lokasi (path) folder atau buku yang Anda tambahkan ke perpustakaan (library) aplikasi.
+Aplikasi menyimpan data berikut secara lokal di perangkat Anda (database SQLite dan *SharedPreferences* milik aplikasi):
+- Daftar buku, lokasi folder/file yang Anda tambahkan, serta judul, penulis, dan sampul yang dibaca dari file buku.
+- Progres bacaan, bookmark, highlight, catatan, dan rak buku yang Anda buat.
+- Preferensi membaca dan bahasa aplikasi.
 
 Jika Anda menghapus data aplikasi melalui pengaturan sistem atau melakukan *uninstall*, semua data ini akan terhapus.
 
@@ -30,20 +32,22 @@ Kami mungkin memperbarui Kebijakan Privasi ini dari waktu ke waktu. Jika ada pem
 ## 🇬🇧 English
 
 ### 1. Data Collection
-**Epub Ink Reader** is built with privacy by design. We **DO NOT** collect, store, track, or share any of your personal data, analytics, or usage data to any external servers. Everything you do within the app stays entirely on your device.
+**Lembar** is built with privacy by design. We **DO NOT** collect, store, track, or share any of your personal data, analytics, or usage data to any external servers. Everything you do within the app stays entirely on your device.
 
-### 2. Storage Permissions
-This app requests storage access permissions (such as `READ_EXTERNAL_STORAGE` or `MANAGE_EXTERNAL_STORAGE` on Android). These permissions are **used strictly locally** by the app in order to:
-- Scan the directories you explicitly choose to find your digital books (EPUB/PDF).
-- Open and render the content of the books you choose to read.
+### 2. File Access and Permissions
+The app does **not** request access to all of your storage. On Android you choose book folders or files yourself through the system file picker (Storage Access Framework), and the app can only read what you pick. This access is **used strictly locally** to:
+- Scan the folders you choose to find your digital books (EPUB/PDF).
+- Open and render the books you choose to read. Books from a chosen folder may be copied temporarily into the app's cache so they can be opened.
 
-No files, book contents, or directory information are ever transmitted over the internet.
+The app holds the `INTERNET` permission only because the EPUB reader runs a local server on the device (loopback address) to display books. No files, book contents, or directory information are ever transmitted over the internet.
+
+The **Read aloud (text-to-speech)** feature sends the text of the page you are reading to the text-to-speech engine installed on your device. Some text-to-speech engines may process speech online, according to that engine's settings and its provider's policy.
 
 ### 3. Local Data Storage
-The app saves certain configurations locally on your device (using standard device storage systems, e.g., *SharedPreferences*). This data includes:
-- Your reading progress / last read location (book locator).
-- Your reading preferences (display theme, font size, line height).
-- The file paths of the directories or books you have added to the app's library.
+The app stores the following locally on your device (in the app's own SQLite database and *SharedPreferences*):
+- Your book list, the folders/files you added, and the title, author and cover read from the book files.
+- Your reading progress, bookmarks, highlights, notes and shelves.
+- Your reading preferences and app language.
 
 If you clear the app's data through your system settings or uninstall the app, all of this local data will be permanently removed.
 

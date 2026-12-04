@@ -1,0 +1,7 @@
+First release of Lembar:
+• EPUB and PDF reader built for e-ink
+• Highlights, notes, bookmarks and search
+• Read aloud for EPUB
+• Shelves, covers and reading progress
+• Phone, tablet and foldable layouts
+• 6 languages

@@ -1,0 +1,37 @@
+Lembar adalah aplikasi pembaca yang tenang dan bebas gangguan untuk buku EPUB dan PDF milik Anda sendiri. Dirancang terutama untuk perangkat e-ink, dan tetap nyaman di ponsel, tablet, maupun ponsel lipat.
+
+<b>Dibuat untuk e-ink</b>
+• Tanpa animasi atau efek riak yang meninggalkan bayangan (ghosting) di layar e-ink
+• Ketuk tepi kiri atau kanan, atau tekan tombol volume, untuk membalik halaman
+• Refresh layar penuh opsional tiap 5, 10, atau 20 halaman untuk menghapus bayangan
+• Mode imersif menyembunyikan semua bilah; layar tetap menyala selama membaca
+
+<b>Membaca dengan nyaman</b>
+• Tata letak EPUB per halaman yang sesungguhnya
+• Tema kertas, sepia, abu-abu, dan gelap
+• Font serif atau sans, ukuran teks, jarak baris, dan margin
+• PDF dengan zoom cubit, atau satu halaman per geser
+
+<b>Highlight, catatan, dan lainnya</b>
+• Pilih teks untuk memberi highlight dan menambah catatan
+• Bookmark, daftar isi, dan pencarian teks dalam buku
+• Bacakan: dengarkan buku EPUB dengan text-to-speech perangkat Anda
+
+<b>Perpustakaan yang rapi</b>
+• Sampul, judul, dan penulis dibaca langsung dari file Anda
+• Cari judul atau penulis, urutkan berdasarkan judul atau terakhir dibuka
+• Progres baca di setiap buku
+• Rak untuk mengelompokkan buku sesuka Anda
+
+<b>Ponsel, tablet, dan ponsel lipat</b>
+• Tampilan menyesuaikan dari ponsel kecil hingga tablet
+• Dua halaman berdampingan di ponsel lipat bergaya buku
+
+<b>Privasi sejak awal</b>
+• Sepenuhnya offline, tanpa akun dan tanpa pelacakan
+• Tanpa izin akses "semua file": Lembar hanya membaca folder dan file yang Anda pilih
+• Highlight, catatan, dan progres baca tetap tersimpan di perangkat Anda
+
+Tersedia dalam bahasa Inggris, Indonesia, Spanyol, Mandarin, Korea, dan Rusia.
+
+Lembar membuka file EPUB dan PDF tanpa DRM. Lembar tidak menjual atau mengunduh buku.

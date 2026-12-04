@@ -5,10 +5,10 @@
 ## 🇮🇩 Bahasa Indonesia
 
 ### 1. Penerimaan Syarat
-Dengan mengunduh, menginstal, atau menggunakan **Epub Ink Reader**, Anda setuju untuk terikat oleh Syarat Layanan ini. Jika Anda tidak setuju, jangan gunakan aplikasi ini.
+Dengan mengunduh, menginstal, atau menggunakan **Lembar**, Anda setuju untuk terikat oleh Syarat Layanan ini. Jika Anda tidak setuju, jangan gunakan aplikasi ini.
 
 ### 2. Deskripsi Layanan
-**Epub Ink Reader** adalah aplikasi pembaca buku digital yang memungkinkan Anda membuka, mengelola, dan membaca file EPUB dan PDF yang tersimpan di perangkat Anda.
+**Lembar** adalah aplikasi pembaca buku digital yang memungkinkan Anda membuka, mengelola, dan membaca file EPUB dan PDF yang tersimpan di perangkat Anda.
 
 ### 3. Tanggung Jawab Pengguna
 Anda bertanggung jawab penuh atas file, konten, dan materi yang Anda buka atau simpan melalui aplikasi ini. Anda menyatakan bahwa Anda memiliki hak yang sah untuk mengakses dan membaca konten tersebut.
@@ -35,10 +35,10 @@ Kami dapat memperbarui Syarat Layanan ini dari waktu ke waktu. Perubahan akan be
 ## 🇬🇧 English
 
 ### 1. Acceptance of Terms
-By downloading, installing, or using **Epub Ink Reader**, you agree to be bound by these Terms of Service. If you do not agree, do not use this app.
+By downloading, installing, or using **Lembar**, you agree to be bound by these Terms of Service. If you do not agree, do not use this app.
 
 ### 2. Service Description
-**Epub Ink Reader** is a digital reading application that allows you to open, manage, and read EPUB and PDF files stored on your device.
+**Lembar** is a digital reading application that allows you to open, manage, and read EPUB and PDF files stored on your device.
 
 ### 3. User Responsibility
 You are solely responsible for the files, content, and materials you access or store through the app. You represent that you have the lawful right to access and read such content.

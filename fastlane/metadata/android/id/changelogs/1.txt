@@ -1,0 +1,7 @@
+Rilis pertama Lembar:
+• Pembaca EPUB dan PDF untuk e-ink
+• Highlight, catatan, bookmark, dan pencarian
+• Bacakan untuk EPUB
+• Rak, sampul, dan progres baca
+• Tampilan untuk ponsel, tablet, dan ponsel lipat
+• 6 bahasa

@@ -1,0 +1,37 @@
+Lembar es un lector tranquilo y sin distracciones para tus propios libros EPUB y PDF. Está pensado ante todo para dispositivos de tinta electrónica y funciona igual de bien en móviles, tabletas y plegables.
+
+<b>Hecho para tinta electrónica</b>
+• Sin animaciones ni efectos de onda que dejan fantasmas en las pantallas e-ink
+• Toca el borde izquierdo o derecho, o pulsa los botones de volumen, para pasar página
+• Refresco opcional de pantalla completa cada 5, 10 o 20 páginas para borrar los fantasmas
+• El modo inmersivo oculta todas las barras; la pantalla no se apaga mientras lees
+
+<b>Lectura cómoda</b>
+• EPUB maquetado página a página
+• Temas papel, sepia, gris y oscuro
+• Fuente con o sin serifa, tamaño de letra, interlineado y márgenes
+• PDF con zoom de pellizco o una página por deslizamiento
+
+<b>Subrayados, notas y más</b>
+• Selecciona texto para subrayarlo y añadir una nota
+• Marcadores, índice y búsqueda en el texto
+• Lectura en voz alta: escucha libros EPUB con la voz de tu dispositivo
+
+<b>Tu biblioteca, ordenada</b>
+• Portadas, títulos y autores leídos de tus archivos
+• Busca por título o autor y ordena por título o por apertura reciente
+• Progreso de lectura en cada libro
+• Estanterías para agrupar los libros a tu manera
+
+<b>Móviles, tabletas y plegables</b>
+• El diseño se adapta desde móviles pequeños hasta tabletas
+• Dos páginas en paralelo en plegables tipo libro
+
+<b>Privacidad desde el diseño</b>
+• Funciona sin conexión, sin cuenta y sin rastreo
+• Sin permiso de acceso a "todos los archivos": Lembar solo lee las carpetas y archivos que eliges
+• Tus subrayados, notas y progreso se quedan en tu dispositivo
+
+Disponible en inglés, indonesio, español, chino, coreano y ruso.
+
+Lembar abre archivos EPUB y PDF sin DRM. No vende ni descarga libros.

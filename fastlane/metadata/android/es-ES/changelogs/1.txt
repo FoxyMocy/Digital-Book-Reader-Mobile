@@ -1,0 +1,7 @@
+Primera versión de Lembar:
+• Lector de EPUB y PDF pensado para tinta electrónica
+• Subrayados, notas, marcadores y búsqueda
+• Lectura en voz alta para EPUB
+• Estanterías, portadas y progreso de lectura
+• Diseño para móviles, tabletas y plegables
+• 6 idiomas

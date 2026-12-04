@@ -6,6 +6,8 @@ class EInkTheme {
   static const Color textSecondary = Color(0xFF555555); // Mid gray
   static const Color surface = Color(0xFFEBE8DC); // Slightly darker for cards
   static const Color divider = Color(0xFFD4D1C6); // Subtle lines
+  static const Color highlight = Color(0xFFFFE066); // Reads as light gray on e-ink panels
+  static const Color refreshFlash = Color(0xFF000000); // Full-black flash that clears e-ink ghosting
 
   static ThemeData get lightTheme {
     return ThemeData(
@@ -49,14 +51,31 @@ class EInkTheme {
         thickness: 1,
         space: 1,
       ),
-      // E-ink screens hate animations. Reduce them at the theme level if possible.
+      // E-ink screens ghost on animation: no ripples, no page transitions.
+      splashFactory: NoSplash.splashFactory,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(), // Softer than zoom
-          TargetPlatform.iOS: ZoomPageTransitionsBuilder(), // Safe default for iOS, cupertino needs import
-          TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.android: _NoTransitionsBuilder(),
+          TargetPlatform.iOS: _NoTransitionsBuilder(),
+          TargetPlatform.macOS: _NoTransitionsBuilder(),
+          TargetPlatform.windows: _NoTransitionsBuilder(),
+          TargetPlatform.linux: _NoTransitionsBuilder(),
         },
       ),
     );
   }
+}
+
+class _NoTransitionsBuilder extends PageTransitionsBuilder {
+  const _NoTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) =>
+      child;
 }

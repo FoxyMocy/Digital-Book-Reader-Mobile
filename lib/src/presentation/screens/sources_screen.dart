@@ -2,10 +2,18 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter/services.dart';
+import 'package:saf_util/saf_util.dart';
 
 import '../../domain/controllers/library_controller.dart';
+import '../../domain/models/book_file.dart';
+import '../../domain/services/book_access.dart';
+import '../../domain/services/local_library_scanner.dart';
+import '../layout/responsive.dart';
 import '../localization/app_strings.dart';
+
+/// See MainActivity: keeps read access to individually picked SAF files.
+const _storage = MethodChannel('epub_ink_reader/storage');
 
 class SourcesScreen extends StatelessWidget {
   const SourcesScreen({super.key, required this.controller});
@@ -24,108 +32,110 @@ class SourcesScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(strings.sources, style: textTheme.titleLarge),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextButton.icon(
-                      onPressed: () => _addFiles(context),
-                      icon: const Icon(Icons.file_open),
-                      label: Text(strings.addFiles),
-                    ),
-                    const SizedBox(width: 8),
-                    TextButton.icon(
-                      onPressed: () => _addFolder(context),
-                      icon: const Icon(Icons.create_new_folder),
-                      label: Text(strings.addFolder),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.library_books),
-                title: Text('${controller.books.length} ${strings.booksInLibrary}'),
-                subtitle: controller.lastMessage == null ? null : Text(controller.lastMessage!),
-                trailing: controller.lastMessage == null
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: controller.clearMessage,
+            ContentWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Text(strings.sources, style: textTheme.titleLarge),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () => _addFiles(context),
+                            icon: const Icon(Icons.file_open),
+                            label: Text(strings.addFiles),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => _addFolder(context),
+                            icon: const Icon(Icons.create_new_folder),
+                            label: Text(strings.addFolder),
+                          ),
+                        ],
                       ),
-              ),
-            ),
-            if (sources.isEmpty)
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.folder_outlined),
-                  title: Text(strings.noSources),
-                  subtitle: Text(strings.noSourcesHelp),
-                ),
-              )
-            else ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: controller.isScanning ? null : () => _scan(context),
-                  icon: const Icon(Icons.refresh),
-                  label: Text(strings.scan),
-                ),
-              ),
-              for (final source in sources)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.folder_outlined),
-                    title: Text(source, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(strings.booksFromFolder(controller.booksCountForSource(source))),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _confirmRemoveSource(context, source, strings),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.library_books),
+                      title: Text(strings.booksInLibrary(controller.books.length)),
                     ),
                   ),
-                ),
-            ],
+                  if (sources.isEmpty)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.folder_outlined),
+                        title: Text(strings.noSources),
+                        subtitle: Text(strings.noSourcesHelp),
+                      ),
+                    )
+                  else ...[
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OutlinedButton.icon(
+                        onPressed: controller.isScanning ? null : () => _scan(context),
+                        icon: const Icon(Icons.refresh),
+                        label: Text(strings.scan),
+                      ),
+                    ),
+                    for (final source in sources)
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.folder_outlined),
+                          title: Text(_displayName(source), maxLines: 2, overflow: TextOverflow.ellipsis),
+                          subtitle: Text(strings.booksFromFolder(controller.booksCountForSource(source))),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            tooltip: strings.remove,
+                            onPressed: () => _confirmRemoveSource(context, source, strings),
+                          ),
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
           ],
         );
       },
     );
   }
 
-  Future<void> _addFolder(BuildContext context) async {
-    if (!await _ensureFolderScanPermission(context)) return;
+  /// SAF tree URIs are unreadable ("content://…/tree/primary%3ABooks"); show "Books" instead.
+  static String _displayName(String source) {
+    if (!BookAccess.isContentUri(source)) return source;
+    final id = Uri.decodeComponent(source.split('/tree/').last);
+    final path = id.contains(':') ? id.substring(id.indexOf(':') + 1) : id;
+    return path.isEmpty ? id : path;
+  }
 
-    final path = await FilePicker.getDirectoryPath();
+  Future<void> _addFolder(BuildContext context) async {
+    final String? path;
+    if (Platform.isAndroid) {
+      // Storage Access Framework: the user grants this one folder; no broad storage permission.
+      path = (await SafUtil().pickDirectory(persistablePermission: true))?.uri;
+    } else {
+      path = (await FilePicker.pickDirectory())?.toFilePath();
+    }
     if (path == null) return;
-    await controller.addSource(path);
+    final found = await controller.addSource(path);
+    if (!context.mounted) return;
+    final strings = AppStrings.of(context);
+    _showMessage(context, found == null ? strings.sourceAlreadyAdded : strings.scanDone(found));
   }
 
   Future<void> _scan(BuildContext context) async {
-    if (!await _ensureFolderScanPermission(context)) return;
-    await controller.scan();
+    final found = await controller.scan();
+    if (context.mounted) _showMessage(context, AppStrings.of(context).scanDone(found));
   }
 
-  Future<bool> _ensureFolderScanPermission(BuildContext context) async {
-    if (!Platform.isAndroid) return true;
-
-    final isGranted = await Permission.manageExternalStorage.isGranted;
-    if (isGranted) return true;
-
-    final status = await Permission.manageExternalStorage.request();
-    if (status.isGranted) return true;
-
-    if (context.mounted) {
-      final strings = AppStrings.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(strings.folderPermissionMessage)),
-      );
-      await openAppSettings();
-    }
-    return false;
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _confirmRemoveSource(BuildContext context, String source, AppStrings strings) async {
@@ -144,21 +154,33 @@ class SourcesScreen extends StatelessWidget {
 
     if (confirm == true) {
       await controller.removeSource(source);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(strings.sourceRemoved)),
-        );
-      }
+      if (context.mounted) _showMessage(context, strings.sourceRemoved);
     }
   }
 
   Future<void> _addFiles(BuildContext context) async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'epub'],
-    );
-    final validPaths = files.map((f) => f.path).whereType<String>().toList();
-    if (validPaths.isEmpty) return;
-    await controller.addDirectFiles(validPaths);
+    final int added;
+    if (Platform.isAndroid) {
+      final picked = await SafUtil().pickFiles(mimeTypes: ['application/epub+zip', 'application/pdf']) ?? const [];
+      final books = <BookFile>[];
+      for (final doc in picked) {
+        final book = LocalLibraryScanner.bookFor(
+          path: doc.uri,
+          name: doc.name,
+          modifiedAt: DateTime.fromMillisecondsSinceEpoch(doc.lastModified),
+        );
+        if (book == null) continue;
+        await _storage.invokeMethod<bool>('persistRead', doc.uri);
+        books.add(book);
+      }
+      if (picked.isEmpty) return;
+      added = await controller.addBooks(books);
+    } else {
+      final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'epub']);
+      final paths = files.map((f) => f.path).whereType<String>().toList();
+      if (paths.isEmpty) return;
+      added = await controller.addDirectFiles(paths);
+    }
+    if (context.mounted) _showMessage(context, AppStrings.of(context).filesAdded(added));
   }
 }
