@@ -22,8 +22,7 @@ Untuk pasar Spanyol Amerika Latin, salin `es-ES` ke `es-419`.
 
 ## Sebelum upload pertama
 
-- **Package name masih `com.example.epub_ink_reader`.** Play menolak package `com.example.*`.
-  Ganti `applicationId` dan `namespace` di `android/app/build.gradle.kts` sebelum upload pertama.
+- **Package name: `com.glifdk.lembar`.** Sudah diatur di `android/app/build.gradle.kts`.
   Package name **tidak bisa diubah** setelah app terbit.
 - **Kebijakan privasi** (`PRIVACY_POLICY.md`) harus di-host di URL publik, lalu URL-nya diisi di
   Play Console (App content → Privacy policy).

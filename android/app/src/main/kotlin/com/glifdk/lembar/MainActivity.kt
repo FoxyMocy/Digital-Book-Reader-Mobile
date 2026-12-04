@@ -1,4 +1,4 @@
-package com.example.epub_ink_reader
+package com.glifdk.lembar
 
 import android.content.Intent
 import android.net.Uri
